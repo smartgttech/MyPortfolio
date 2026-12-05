@@ -1,0 +1,7 @@
+{
+  "name": "portfolio-akim",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "nuxt dev", "build": "nuxt build", "preview": "nuxt preview", "generate": "nuxt generate" },
+  "dependencies": { "nuxt": "^4.0.0", "three": "^0.170.0", "vue": "latest", "vue-router": "latest" }
+}

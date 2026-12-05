@@ -1,0 +1,22 @@
+export const SEED = [
+  { id: 'ovialys', name: 'Ovialys',
+    fr: 'Plateforme SaaS multi-tenant de gestion des salons de coiffure et de beauté.',
+    en: 'Multi-tenant SaaS platform for hair and beauty salon management.',
+    features: { fr: ['Salons et propriétaires', 'Rendez-vous, calendrier, employés', 'Caisse, stocks, commandes, paiements', 'Comptes financiers et ardoises', 'Vitrines e-commerce'],
+      en: ['Salons and owners', 'Appointments, calendar, staff', 'Cash register, stock, orders, payments', 'Financial accounts and tabs', 'E-commerce storefronts'] },
+    stack: ['Django', 'DRF', 'PostgreSQL', 'django-tenants', 'Nuxt', 'Vue', 'TypeScript', 'Tailwind'],
+    url: '', status: 'soon', images: ['/img/ovialys-1.svg', '/img/ovialys-2.svg', '/img/ovialys-3.svg'] },
+  { id: 'smartbrief', name: 'SmartBrief Africa',
+    fr: 'Génération de documents professionnels structurés : briefs, cahiers des charges et documents métier, pour les étudiants et professionnels africains.',
+    en: 'Structured professional documents: briefs, specifications and business papers, for African students and professionals.',
+    features: { fr: ['Documents structurés', 'Utilisateurs et profils', 'Dashboard utilisateur'], en: ['Structured documents', 'Users and profiles', 'User dashboard'] },
+    stack: ['Django', 'Nuxt 4'], url: '', status: 'soon', images: ['/img/smartbrief-1.svg', '/img/smartbrief-2.svg', '/img/smartbrief-3.svg'] },
+  { id: 'booking-land', name: 'Booking Land',
+    fr: 'Plateforme de réservation multi-propriétaires.', en: 'Multi-owner booking platform.',
+    features: { fr: ['Organisations et espaces de travail', 'Membres et rôles', 'Services et ressources réservables', 'Disponibilités et créneaux proposés par les clients'],
+      en: ['Organizations and workspaces', 'Members and roles', 'Bookable services and resources', 'Availability and client-proposed slots'] },
+    stack: ['Nuxt 4'], url: 'https://booking-land.vercel.app', status: 'wip', images: ['/img/booking-land-1.svg', '/img/booking-land-2.svg', '/img/booking-land-3.svg'] },
+  { id: 'hive', name: 'HIVE',
+    fr: "ERP de gestion d'entreprise. Version web en cours, version mobile prévue.", en: 'Business management ERP. Web version in progress, mobile version planned.',
+    features: { fr: [], en: [] }, stack: ['Nuxt 4', 'Django'], url: '', status: 'soon', images: ['/img/hive-1.svg', '/img/hive-2.svg', '/img/hive-3.svg'] }
+]
