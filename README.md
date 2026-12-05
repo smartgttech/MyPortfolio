@@ -23,4 +23,3 @@ Allez sur `/admin`, connectez-vous, « Ajouter un projet », remplissez les cham
 - Les images `public/img/*.svg` sont des illustrations générées : remplacez-les par de vraies captures depuis /admin.
 - La 3D (three.js) est un chunk séparé, chargé seulement hors 3G, hors économie de données, hors « réduire les animations ».
 - Le formulaire de login /admin n'a pas de limitation de tentatives : choisissez un mot de passe long.
-"# MyPortfolio" 
