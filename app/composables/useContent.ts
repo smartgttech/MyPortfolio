@@ -1,0 +1,22 @@
+export const OV = {
+  fr: { roles: ['SaaS multi-tenant', 'IA intégrée', 'Prêt pour la production'],
+    h1a: 'Développeur Full-Stack & Product Owner :', h1b: "je conçois et livre des SaaS multi-tenant, avec de l'IA intégrée.",
+    lead: "Django, Nuxt, agents IA et interfaces qui restent rapides sur réseau lent.",
+    pSub: "Un agent IA, une plateforme SaaS en production-ready et trois autres projets. Les liens apparaissent dès la mise en ligne de chacun.", more: 'Autres projets',
+    grp: [['Backend', ['Python', 'Django / DRF', 'FastAPI', 'SQL', 'PostgreSQL', 'API REST', 'Multi-tenant']], ['Frontend', ['Nuxt / Vue', 'React', 'TypeScript', 'Tailwind CSS']],
+      ['IA', ["Intégration d'API de modèles", 'Function calling', 'Développement assisté par IA', 'Codex', 'DeepSeek', 'Antigravity']], ['Qualité et production', ['Audits de code', 'Tests', 'Sécurité', 'Sauvegardes', 'Déploiement']]],
+    cSub: 'Ce que je pratique réellement, du modèle de données à la mise en production.',
+    a1: "Full-stack et Product Owner, je construis des plateformes SaaS de bout en bout : architecture, API, interface, sécurité et mise en production.",
+    a2: "J'utilise l'IA pour accélérer le développement tout en relisant, testant et sécurisant chaque modification.",
+    demo: 'Démo', dSub: "Un aperçu animé par projet, chargé uniquement au clic pour ménager votre connexion.", dNote: 'Aperçu animé illustratif', play: 'Lire la démo', gh: 'Code source', ghSoon: 'Code source bientôt disponible' },
+  en: { roles: ['Multi-tenant SaaS', 'Built-in AI', 'Production-ready'],
+    h1a: 'Full-Stack Developer & Product Owner:', h1b: 'I design and ship multi-tenant SaaS, with built-in AI.',
+    lead: 'Django, Nuxt, AI agents and interfaces that stay fast on slow networks.',
+    pSub: 'An AI agent, a production-ready SaaS platform and three more projects. Links appear as soon as each one is live.', more: 'More projects',
+    grp: [['Backend', ['Python', 'Django / DRF', 'FastAPI', 'SQL', 'PostgreSQL', 'REST APIs', 'Multi-tenant']], ['Frontend', ['Nuxt / Vue', 'React', 'TypeScript', 'Tailwind CSS']],
+      ['AI', ['Model API integration', 'Function calling', 'AI-assisted development', 'Codex', 'DeepSeek', 'Antigravity']], ['Quality & production', ['Code audits', 'Testing', 'Security', 'Backups', 'Deployment']]],
+    cSub: 'What I actually practice, from the data model to production.',
+    a1: 'Full-stack and Product Owner, I build SaaS platforms end to end: architecture, API, interface, security and production release.',
+    a2: 'I use AI to speed up development while reviewing, testing and securing every change.',
+    demo: 'Demo', dSub: 'One animated preview per project, loaded only on click to spare your connection.', dNote: 'Illustrative animated preview', play: 'Play demo', gh: 'Source code', ghSoon: 'Source code coming soon' }
+}

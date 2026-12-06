@@ -23,7 +23,7 @@ onMounted(() => {
 </script>
 <template>
   <div ref="root" v-reveal class="pw">
-    <article ref="card" class="pc" @mousemove="move" @mouseenter="hover = true" @mouseleave="leave">
+    <article ref="card" class="pc" :class="{ cp: p.compact }" @mousemove="move" @mouseenter="hover = true" @mouseleave="leave">
       <div class="pl">
         <div v-if="n" class="car">
           <div ref="el" class="cs" tabindex="0" :aria-label="p.name" @scroll.passive="onScroll">
@@ -42,7 +42,7 @@ onMounted(() => {
         <p class="pd">{{ p[lang] }}</p>
         <ul v-if="p.features?.[lang]?.length" class="ft"><li v-for="(f, k) in p.features[lang]" :key="f" :style="{ '--i': k }">{{ f }}</li></ul>
         <div class="tg"><span v-for="s in p.stack" :key="s">{{ s }}</span></div>
-        <a v-if="p.url" class="btn p cta" :href="p.url" target="_blank" rel="noopener">{{ t.visit }} <span class="arw">→</span></a>
+        <div class="ba"><a v-if="p.url" class="btn p cta" :href="p.url" target="_blank" rel="noopener">{{ t.visit }} <span class="arw">→</span></a><a v-if="p.github" class="btn cta" :href="p.github" target="_blank" rel="noopener">{{ t.gh }}</a></div>
       </div>
     </article>
   </div>

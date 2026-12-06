@@ -34,7 +34,7 @@ const D = {
 }
 export const useLang = () => {
   const lang = useState<'fr' | 'en'>('lang', () => 'fr')
-  const t = computed(() => D[lang.value])
+  const t = computed(() => ({ ...D[lang.value], ...OV[lang.value] }))
   const toggle = () => { lang.value = lang.value === 'fr' ? 'en' : 'fr'; if (import.meta.client) { document.documentElement.lang = lang.value; try { localStorage.setItem('l', lang.value) } catch {} } }
   const init = () => { try { const s = localStorage.getItem('l'); if (s === 'en' || s === 'fr') lang.value = s; else if (!navigator.language.startsWith('fr')) lang.value = 'en'; document.documentElement.lang = lang.value } catch {} }
   return { lang, t, toggle, init }

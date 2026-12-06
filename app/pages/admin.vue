@@ -1,9 +1,9 @@
 <script setup lang="ts">
 useHead({ title: 'Admin', meta: [{ name: 'robots', content: 'noindex' }] })
-type E = { id: string; name: string; url: string; status: string; fr: string; en: string; stack: string; ffr: string; fen: string; images: string[]; add: string }
+type E = { github: string; video: string; compact: boolean; id: string; name: string; url: string; status: string; fr: string; en: string; stack: string; ffr: string; fen: string; images: string[]; add: string }
 const authed = ref(false), pw = ref(''), list = ref<E[]>([]), msg = ref(''), busy = ref(false)
-const toE = (p: any): E => ({ id: p.id, name: p.name, url: p.url, status: p.status, fr: p.fr, en: p.en, stack: (p.stack || []).join(', '), ffr: (p.features?.fr || []).join('\n'), fen: (p.features?.en || []).join('\n'), images: [...(p.images || [])], add: '' })
-const fromE = (e: E) => ({ id: e.id, name: e.name, url: e.url.trim(), status: e.status, fr: e.fr, en: e.en, stack: e.stack.split(',').map((s) => s.trim()).filter(Boolean), features: { fr: e.ffr.split('\n').map((s) => s.trim()).filter(Boolean), en: e.fen.split('\n').map((s) => s.trim()).filter(Boolean) }, images: e.images })
+const toE = (p: any): E => ({ id: p.id, name: p.name, url: p.url, status: p.status, fr: p.fr, en: p.en, stack: (p.stack || []).join(', '), ffr: (p.features?.fr || []).join('\n'), fen: (p.features?.en || []).join('\n'), images: [...(p.images || [])], add: '', github: p.github || '', video: p.video || '', compact: !!p.compact })
+const fromE = (e: E) => ({ id: e.id, name: e.name, url: e.url.trim(), status: e.status, fr: e.fr, en: e.en, stack: e.stack.split(',').map((s) => s.trim()).filter(Boolean), features: { fr: e.ffr.split('\n').map((s) => s.trim()).filter(Boolean), en: e.fen.split('\n').map((s) => s.trim()).filter(Boolean) }, images: e.images, github: e.github.trim(), video: e.video.trim(), compact: e.compact })
 const load = async () => { list.value = (await $fetch<any[]>('/api/projects')).map(toE); authed.value = true }
 onMounted(async () => { try { await $fetch('/api/admin/me'); await load() } catch {} })
 const login = async () => { msg.value = ''; try { await $fetch('/api/admin/login', { method: 'POST', body: { password: pw.value } }); pw.value = ''; await load() } catch { msg.value = 'Mot de passe incorrect.' } }
@@ -13,7 +13,8 @@ const save = async () => {
   catch (e: any) { msg.value = e?.statusMessage || 'Échec de l\'enregistrement.'; if (e?.statusCode === 401) authed.value = false }
   busy.value = false
 }
-const add = () => list.value.unshift(toE({ id: 'p' + Date.now().toString(36), name: 'Nouveau projet', url: '', status: 'wip', fr: '', en: '', stack: [], features: {}, images: [] }))
+const add = () => list.value.unshift(toE({ id: 'p' + Date.now().toString(36), name: 'Nouveau projet', url: '', status: 'wip', fr: '', en: '', stack: [], features: {}, images: [], github: '', video: '', compact: false }))
+const reset = async () => { if (confirm('Remplacer la liste affichée par les projets par défaut ? (rien n\'est enregistré avant de cliquer sur Enregistrer)')) list.value = (await $fetch<any[]>('/api/projects?seed=1')).map(toE) }
 const del = (i: number) => { if (confirm('Supprimer ce projet ?')) list.value.splice(i, 1) }
 const mv = (i: number, d: number) => { const j = i + d; if (j < 0 || j >= list.value.length) return; const [x] = list.value.splice(i, 1); list.value.splice(j, 0, x!) }
 const addUrl = (e: E) => { if (/^https:\/\//.test(e.add.trim())) { e.images.push(e.add.trim()); e.add = '' } }
@@ -38,12 +39,15 @@ const upload = async (e: E, ev: Event) => {
     </form>
     <template v-else>
       <p class="sub">Les modifications sont visibles sur le site après enregistrement (cache de 60 s).</p>
-      <div class="row" style="margin-bottom:18px"><button class="btn" @click="add">Ajouter un projet</button><NuxtLink class="btn" to="/">Voir le site</NuxtLink></div>
+      <div class="row" style="margin-bottom:18px"><button class="btn" @click="add">Ajouter un projet</button><button class="btn" @click="reset">Recharger les projets par défaut</button><NuxtLink class="btn" to="/">Voir le site</NuxtLink></div>
       <div v-for="(p, i) in list" :key="p.id" class="ap fm">
         <div class="row"><b style="margin-right:auto">{{ p.name || 'Sans nom' }}</b>
           <button class="sm" :disabled="i === 0" @click="mv(i, -1)">Monter</button><button class="sm" :disabled="i === list.length - 1" @click="mv(i, 1)">Descendre</button><button class="sm d" @click="del(i)">Supprimer</button></div>
         <label>Nom<input v-model="p.name"></label>
         <label>Lien du site déployé (https, laisser vide si pas encore en ligne)<input v-model="p.url" placeholder="https://"></label>
+        <label>Lien GitHub (https, facultatif)<input v-model="p.github" placeholder="https://github.com/…"></label>
+        <label>Vidéo de démo (chemin /video/….mp4 ou URL https)<input v-model="p.video"></label>
+        <label style="display:flex;gap:8px;align-items:center"><input v-model="p.compact" type="checkbox" style="width:auto">Petite carte (affichée sous les projets mis en avant)</label>
         <label>État si en ligne<select v-model="p.status"><option value="live">En ligne</option><option value="wip">En ligne, version en cours</option></select></label>
         <label>Description (français)<textarea v-model="p.fr" /></label>
         <label>Description (anglais)<textarea v-model="p.en" /></label>

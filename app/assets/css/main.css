@@ -147,3 +147,30 @@ h2:hover:after{width:100%}
 .card.rv{transition-delay:calc(var(--d,0)*110ms)}
 .card{transition:transform .25s,border-color .2s,box-shadow .2s}
 .card:hover{transform:translateY(-6px)}
+/* ---- v3 : texte plus petit, aligné à gauche, démo ---- */
+html{font-size:14.5px}
+body{font-size:1rem;line-height:1.6;text-align:left}
+.hc{max-width:680px;text-align:left;margin-left:0}
+h1{font-size:clamp(1.55rem,3.7vw,2.55rem);line-height:1.15;letter-spacing:-.03em}
+.lead{font-size:.98rem}
+h2{font-size:clamp(1.4rem,2.8vw,1.85rem)}
+section{padding:64px 0}
+.pr h3{font-size:clamp(1.35rem,2.6vw,1.8rem)}
+.pd,.ft{font-size:.92rem}
+nav a{font-size:13px}
+.role{font-size:.8rem}
+.mh{margin:42px 0 18px;font-size:1.1rem;color:var(--mut)}
+.plist.sm{grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
+.pc.cp{grid-template-columns:1fr}
+.pc.cp .pl .cs{min-height:0;aspect-ratio:16/10}
+.pc.cp .pr{padding:18px;gap:10px}
+.pc.cp .pr h3{font-size:1.15rem}
+.vd{margin:0;padding:0;overflow:hidden}
+.vf{aspect-ratio:16/10;background:#0a0615}
+.vf video,.pl2 img{width:100%;height:100%;object-fit:cover;display:block}
+.pl2{position:relative;display:block;width:100%;height:100%;padding:0;border:0;background:none}
+.pb{position:absolute;inset:0;margin:auto;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--v2),var(--v));color:#fff;box-shadow:0 0 0 0 rgba(139,92,246,.6);animation:pu2 2s infinite}
+@keyframes pu2{70%{box-shadow:0 0 0 14px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.vd figcaption{display:flex;flex-direction:column;padding:12px 16px}
+.vd small{color:var(--mut)}
+.ba .btn{font-size:.9rem;padding:10px 18px}

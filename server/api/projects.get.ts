@@ -1,1 +1,1 @@
-export default defineEventHandler(() => getProjects())
+export default defineEventHandler((e) => (getQuery(e).seed ? SEED : getProjects()))
