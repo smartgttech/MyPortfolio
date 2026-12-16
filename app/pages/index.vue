@@ -44,6 +44,15 @@ const send = async (e: Event) => {
         <div class="floor" aria-hidden="true" /><div class="blob b1" aria-hidden="true" /><div class="blob b2" aria-hidden="true" />
         <ClientOnly><HeroScene @ready="hasWebgl = true" /></ClientOnly>
         <div v-if="!hasWebgl" class="orb" aria-hidden="true" />
+        <aside class="hero-ui" aria-hidden="true">
+          <div class="ui-head"><span><i />CORE STACK</span><small>01 / 03</small></div>
+          <div class="ui-stack">
+            <span><i>01</i><b>Django</b><small>API · DATA</small></span>
+            <span><i>02</i><b>Nuxt 4</b><small>INTERFACE</small></span>
+            <span><i>03</i><b>AI / SaaS</b><small>PRODUCT</small></span>
+          </div>
+          <div class="ui-foot"><span>ENGINEERED TO SCALE</span><span class="ui-wave"><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /></span></div>
+        </aside>
         <div class="w"><div class="hc">
           <p class="lead hi">{{ t.hi }} <span class="role"><Transition name="rl" mode="out-in"><b :key="ri + lang">{{ t.roles[ri] }}</b></Transition></span></p>
           <h1>{{ t.h1a }} <span class="gr">{{ t.h1b }}</span></h1>
@@ -82,7 +91,11 @@ const send = async (e: Event) => {
 
       <section id="apropos" class="alt"><div class="w two">
         <div><h2 v-reveal>{{ t.about }}</h2><p v-reveal class="sub" style="margin-bottom:14px">{{ t.a1 }}</p><p v-reveal class="sub">{{ t.a2 }}</p></div>
-        <div class="ph" role="img" aria-label="Photo"><span>{{ t.photo }}</span></div>
+        <div class="ph" role="img" :aria-label="t.hi">
+          <div class="ph-art"><span class="ph-ring r1" /><span class="ph-ring r2" /><span class="ph-ring r3" /><b>JAE</b><i /></div>
+          <div class="ph-meta"><small>FULL-STACK / PRODUCT</small><strong>Julien Akim Ekame</strong></div>
+          <span class="ph-index">DESIGNING WHAT'S NEXT <i>✳</i></span>
+        </div>
       </div></section>
 
       <section id="blog"><div class="w">

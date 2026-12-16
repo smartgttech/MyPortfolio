@@ -6,11 +6,12 @@ const idx = ref(0), hover = ref(false), vis = ref(false)
 const n = computed(() => props.p.images?.length || 0)
 const go = (i: number) => { if (!el.value) return; const k = (i + n.value) % n.value; el.value.scrollTo({ left: el.value.clientWidth * k, behavior: 'smooth' }) }
 const onScroll = () => { if (el.value) idx.value = Math.round(el.value.scrollLeft / el.value.clientWidth) }
-const move = (e: MouseEvent) => {
+const move = (e: PointerEvent) => {
+  if (e.pointerType === 'touch' || matchMedia('(prefers-reduced-motion: reduce)').matches) return
   const c = card.value; if (!c) return
   const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height
   c.style.setProperty('--mx', x * 100 + '%'); c.style.setProperty('--my', y * 100 + '%')
-  c.style.transform = `rotateY(${(x - .5) * 5}deg) rotateX(${(.5 - y) * 5}deg)`
+  c.style.transform = `rotateY(${(x - .5) * 8}deg) rotateX(${(.5 - y) * 8}deg)`
 }
 const leave = () => { hover.value = false; if (card.value) card.value.style.transform = '' }
 const status = computed(() => props.p.status === 'live' ? t.value.live : props.p.status === 'wip' ? t.value.wip : t.value.soon)
@@ -23,7 +24,7 @@ onMounted(() => {
 </script>
 <template>
   <div ref="root" v-reveal class="pw">
-    <article ref="card" class="pc" :class="{ cp: p.compact }" @mousemove="move" @mouseenter="hover = true" @mouseleave="leave">
+    <article ref="card" class="pc" :class="{ cp: p.compact }" @pointermove="move" @pointerenter="hover = true" @pointerleave="leave">
       <div class="pl">
         <div v-if="n" class="car">
           <div ref="el" class="cs" tabindex="0" :aria-label="p.name" @scroll.passive="onScroll">
