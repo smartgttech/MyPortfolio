@@ -12,8 +12,12 @@ export default defineNuxtConfig({
       htmlAttrs: { lang: 'fr' },
       meta: [
         { name: 'description', content: 'Portfolio de AKIM EKAME EMILE JULIEN, développeur FullStack et Product Owner basé à Douala, Cameroun. Projets web, SaaS, logiciels métier et expérimentations.' },
-        { name: 'theme-color', content: '#0d0b12' },
+        { name: 'theme-color', content: '#090a10' },
+        { name: 'author', content: 'Akim Ekame Emile Julien' },
+        { name: 'robots', content: 'index, follow' },
         { property: 'og:type', content: 'website' },
+        { property: 'og:locale', content: 'fr_FR' },
+        { name: 'twitter:card', content: 'summary_large_image' },
         { property: 'og:title', content: 'AKIM EKAME EMILE JULIEN — Développeur FullStack & Product Owner' },
         { property: 'og:description', content: 'Conception et développement de produits numériques, plateformes métier et expérimentations.' }
       ],

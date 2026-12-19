@@ -1,44 +1,24 @@
 # Portfolio — AKIM EKAME EMILE JULIEN
 
-Portfolio bilingue FR/EN réalisé avec Nuxt 4 et Vue 3.
+Nuxt 4 portfolio with dedicated pages for projects, expertise, professional background, about and contact.
 
-## Lancer en local
+## Run locally
 
-Prérequis : Node.js >= 22.22.3.
+- Node.js 22.22.3 or newer (required by the installed Nuxt 4 toolchain)
+- `npm ci`
+- `npm run dev`
+- `npm run build`
 
-```bash
-npm install
-cp .env.example .env
-# Renseigner NUXT_ADMIN_PASSWORD et NUXT_ADMIN_SECRET
-npm run dev
-```
+## Personal assets to replace
 
-Site : http://localhost:3000 · Administration : http://localhost:3000/admin
+- Replace the portrait placeholders in `app/pages/index.vue` and `app/pages/a-propos.vue` with your own optimized photograph. Keep the portrait frame dimensions to preserve the composition.
+- The current display typeface is Manrope and the body typeface is DM Sans. To use the exact MONARQ heading typeface, place its licensed WOFF2 file in `public/fonts/` and update `--display` in `app/assets/css/main.css` with an `@font-face` declaration.
+- `public/cv.pdf` is a styled, English-language, one-page international CV. It contains only the supplied experience and project status information.
 
-En local, les données sont enregistrées dans `.data/`.
+## Project status accuracy
 
-## Déploiement Vercel
+MONARQ is deployed and evolving; Ovialys is in development and locally tested, not in production; Booking Land is online but not fully functional; SmartBrief Africa and HIVE are in development; reserv_ai and ARS-1 are experiments. The salon AI mini-agent remains separately labeled as a prototype until its relationship to reserv_ai is confirmed.
 
-1. Importer le dépôt GitHub dans Vercel.
-2. Ajouter Upstash Redis et configurer `KV_REST_API_URL` et `KV_REST_API_TOKEN` pour conserver les projets édités.
-3. Définir `NUXT_ADMIN_PASSWORD` et `NUXT_ADMIN_SECRET`.
-4. Configurer `NUXT_PUBLIC_FORM_ENDPOINT` si un service de formulaire externe est utilisé. Sinon, le formulaire ouvre le client mail.
+## Contact
 
-## Projets et études de cas
-
-- Les projets initiaux sont définis dans `server/utils/seed.ts`.
-- Les études de cas sont générées par `app/pages/projects/[slug].vue`.
-- Les statuts distinguent les projets en ligne, en développement et les expérimentations.
-- Les modifications éditoriales sont accessibles depuis `/admin`.
-
-## Personnalisation
-
-- Les textes bilingues sont dans `app/composables/useLang.ts`.
-- Le thème clair/sombre est mémorisé localement.
-- La photographie personnelle peut remplacer le bloc `.portrait-slot` dans `app/pages/index.vue`.
-- La police de titres est pilotée par `--monarq-heading-font` dans `app/assets/css/main.css`. Renseigner la famille exacte et ajouter son fichier local si nécessaire pour reprendre la typographie MONARQ à l’identique.
-- Le CV PDF est dans `public/cv.pdf`.
-
-## Notes de qualité
-
-Les dépendances de build doivent être installées avec Node.js >= 22.22.3. Le build de production n’a pas pu être exécuté dans l’environnement de préparation : l’installation npm a expiré et le cache local ne contient pas toutes les dépendances. Les scripts TypeScript ont toutefois été passés au transpileur TypeScript sans erreur de syntaxe.
+The contact form opens the user's mail client unless `NUXT_PUBLIC_FORM_ENDPOINT` is configured through the public runtime config. Public email and phone are displayed as explicitly approved.

@@ -1,47 +1,8 @@
 <script setup lang="ts">
-// Chargée seulement côté client, et seulement si la connexion et l'appareil le permettent
-const emit = defineEmits<{ ready: [] }>()
-const cv = ref<HTMLCanvasElement>()
-let stop = () => {}
-onMounted(() => {
-  const c: any = (navigator as any).connection || {}
-  const slow = c.saveData || /(^|-)(slow-2g|2g|3g)$/.test(c.effectiveType || '') || ((navigator as any).deviceMemory && (navigator as any).deviceMemory < 2)
-  if (slow || matchMedia('(prefers-reduced-motion:reduce)').matches) return
-  const run = async () => {
-    const T = await import('three')
-    let R: any
-    try { R = new T.WebGLRenderer({ canvas: cv.value!, alpha: true, antialias: false, powerPreference: 'low-power' }) } catch { return }
-    emit('ready')
-    const sc = new T.Scene(), cam = new T.PerspectiveCamera(45, 1, .1, 100); cam.position.z = 7
-    R.setPixelRatio(Math.min(devicePixelRatio, 1.5))
-    const g = new T.Group(); sc.add(g)
-    const ico = new T.Mesh(new T.IcosahedronGeometry(1.7, 1), new T.MeshBasicMaterial({ color: 0x8b5cf6, wireframe: true })); g.add(ico)
-    const core = new T.Mesh(new T.OctahedronGeometry(.8, 0), new T.MeshBasicMaterial({ color: 0xff6b5e, wireframe: true })); g.add(core)
-    const ring = new T.Mesh(new T.TorusGeometry(2.6, .012, 8, 120), new T.MeshBasicMaterial({ color: 0xff6b5e })); ring.rotation.x = 1.2; g.add(ring)
-    const ring2 = new T.Mesh(new T.TorusGeometry(3.2, .01, 8, 120), new T.MeshBasicMaterial({ color: 0x8b5cf6 })); ring2.rotation.y = 1.1; g.add(ring2)
-    const sats = [0, 1, 2].map((i) => { const m = new T.Mesh(new T.SphereGeometry(.09, 8, 8), new T.MeshBasicMaterial({ color: i % 2 ? 0xff6b5e : 0xb79cff })); g.add(m); return m })
-    const pos = new Float32Array(450 * 3).map(() => (Math.random() - .5) * 16)
-    const pg = new T.BufferGeometry(); pg.setAttribute('position', new T.BufferAttribute(pos, 3))
-    const pts = new T.Points(pg, new T.PointsMaterial({ color: 0xb79cff, size: .03 })); sc.add(pts)
-    let mx = 0, my = 0, vis = true, t0 = 0, raf = 0
-    const rs = () => { const r = cv.value!.getBoundingClientRect(); R.setSize(r.width, r.height, false); cam.aspect = r.width / r.height; cam.updateProjectionMatrix(); g.position.x = r.width > 760 ? 2.6 : 0 }
-    const mm = (e: PointerEvent) => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5 }
-    rs(); addEventListener('resize', rs); addEventListener('pointermove', mm, { passive: true })
-    const io = new IntersectionObserver((a) => { vis = a[0].isIntersecting }); io.observe(cv.value!)
-    const loop = (t: number) => {
-      raf = requestAnimationFrame(loop); if (!vis || document.hidden) return
-      const d = (t - t0) / 1000; t0 = t
-      ico.rotation.y += d * .25; ico.rotation.x += d * .1; core.rotation.y -= d * .6; ring.rotation.z += d * .3; pts.rotation.y += d * .02
-      g.rotation.y += (mx * .8 - g.rotation.y) * .04; g.rotation.x += (my * .5 - g.rotation.x) * .04
-      core.scale.setScalar(1 + Math.sin(t / 700) * .12); ring2.rotation.z -= d * .2
-      sats.forEach((m, i) => { const a = t / 1000 * (.6 + i * .25) + i * 2.1; m.position.set(Math.cos(a) * (2.6 + i * .3), Math.sin(a * 1.3) * 1.2, Math.sin(a) * (2.6 + i * .3)) })
-      R.render(sc, cam)
-    }
-    raf = requestAnimationFrame(loop)
-    stop = () => { cancelAnimationFrame(raf); removeEventListener('resize', rs); removeEventListener('pointermove', mm); io.disconnect(); R.dispose() }
-  }
-  'requestIdleCallback' in window ? requestIdleCallback(run, { timeout: 2500 }) : setTimeout(run, 1500)
-})
-onBeforeUnmount(() => stop())
+const canvas=ref<HTMLCanvasElement>();let dispose=()=>{}
+onMounted(()=>{let renderer:any,frame=0,observer:IntersectionObserver;const start=async()=>{if(!canvas.value)return;const THREE=await import('three');renderer=new THREE.WebGLRenderer({canvas:canvas.value,alpha:true,antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x090a12,.045);const camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,.1,100);camera.position.set(0,0,10);const group=new THREE.Group();group.position.set(2.4,.1,-1);scene.add(group);const key=new THREE.PointLight(0x8d79ff,32,18);key.position.set(3,3,4);scene.add(key);const rim=new THREE.PointLight(0xff967c,25,16);rim.position.set(-4,-2,2);scene.add(rim);scene.add(new THREE.AmbientLight(0xb9c5ff,.6));
+const knot=new THREE.Mesh(new THREE.TorusKnotGeometry(1.42,.34,240,32,2,5),new THREE.MeshPhysicalMaterial({color:0x9b8cff,metalness:.86,roughness:.16,clearcoat:1,clearcoatRoughness:.08,transmission:.08,thickness:1.4,emissive:0x231b53,emissiveIntensity:.5}));group.add(knot);const inner=new THREE.Mesh(new THREE.IcosahedronGeometry(.56,2),new THREE.MeshPhysicalMaterial({color:0xffa18a,metalness:.55,roughness:.2,clearcoat:1,emissive:0x5c1e2c,emissiveIntensity:.7}));group.add(inner);for(let i=0;i<3;i++){const ring=new THREE.Mesh(new THREE.TorusGeometry(2.25+i*.37,.008,8,220),new THREE.MeshBasicMaterial({color:i===1?0xff9a84:0x9484ff,transparent:true,opacity:.45-i*.08}));ring.rotation.set(.8+i*.45,.35+i*.4,i*.6);group.add(ring)}const count=1800,positions=new Float32Array(count*3),sizes=new Float32Array(count);for(let i=0;i<count;i++){const radius=3+Math.random()*13,angle=Math.random()*Math.PI*2;positions[i*3]=Math.cos(angle)*radius;positions[i*3+1]=(Math.random()-.5)*10;positions[i*3+2]=-Math.random()*15;sizes[i]=Math.random()}const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(positions,3));const stars=new THREE.Points(geo,new THREE.PointsMaterial({color:0xc4bcff,size:.022,transparent:true,opacity:.6,sizeAttenuation:true}));scene.add(stars);let mx=0,my=0,visible=true;const pointer=(e:PointerEvent)=>{mx=(e.clientX/innerWidth-.5);my=(e.clientY/innerHeight-.5)};const resize=()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);group.position.x=innerWidth<760?.2:2.4};addEventListener('resize',resize);addEventListener('pointermove',pointer,{passive:true});observer=new IntersectionObserver(e=>visible=e[0].isIntersecting);observer.observe(canvas.value);let prev=0;const animate=(t:number)=>{frame=requestAnimationFrame(animate);if(!visible||document.hidden)return;const d=Math.min((t-prev)/1000,.04);prev=t;knot.rotation.x+=d*.16;knot.rotation.y+=d*.23;inner.rotation.x-=d*.22;inner.rotation.y+=d*.35;group.rotation.y+=(mx*.22-group.rotation.y)*.025;group.rotation.x+=(-my*.12-group.rotation.x)*.025;stars.rotation.y+=d*.008;renderer.render(scene,camera)};resize();frame=requestAnimationFrame(animate);dispose=()=>{cancelAnimationFrame(frame);removeEventListener('resize',resize);removeEventListener('pointermove',pointer);observer?.disconnect();renderer?.dispose();geo.dispose()}}
+const slow=(navigator as any).connection?.saveData||/(2g|3g)/.test((navigator as any).connection?.effectiveType||'');if(!slow){'requestIdleCallback'in window?requestIdleCallback(start,{timeout:1500}):setTimeout(start,350)}})
+onBeforeUnmount(()=>dispose())
 </script>
-<template><canvas id="cv3" ref="cv" aria-hidden="true" /></template>
+<template><canvas ref="canvas" class="cinema-canvas" aria-hidden="true"/></template>
