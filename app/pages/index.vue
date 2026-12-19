@@ -6,17 +6,21 @@ const hasWebgl = ref(false)
 const playing = reactive<Record<string, boolean>>({})
 const poster = (v: string) => (v.startsWith('/') ? v.replace(/\.\w+$/, '.jpg') : '')
 const status = ref('')
+const theme = ref<'dark' | 'light'>('dark')
+const toggleTheme = () => { theme.value = theme.value === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = theme.value; try { localStorage.setItem('portfolio-theme', theme.value) } catch {} }
 const ri = ref(0), prog = ref<HTMLElement>(), glow = ref<HTMLElement>()
 const stackWords = ['Django', 'Nuxt 4', 'Vue', 'TypeScript', 'PostgreSQL', 'django-tenants', 'DRF', 'Tailwind CSS', 'FastAPI', 'React', 'Multi-tenant', 'SaaS']
 onMounted(() => {
   init()
+  try { theme.value = localStorage.getItem('portfolio-theme') === 'light' ? 'light' : 'dark' } catch {}
+  document.documentElement.dataset.theme = theme.value
   const rm = matchMedia('(prefers-reduced-motion:reduce)').matches
   if (!rm) setInterval(() => { ri.value = (ri.value + 1) % 3 }, 2600)
   let raf = 0
   addEventListener('scroll', () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; const h = document.documentElement; if (prog.value) prog.value.style.transform = `scaleX(${h.scrollTop / (h.scrollHeight - h.clientHeight || 1)})` }) }, { passive: true })
   if (!rm && matchMedia('(hover:hover)').matches) addEventListener('pointermove', (e) => { if (glow.value) glow.value.style.transform = `translate(${e.clientX - 200}px,${e.clientY - 200}px)` }, { passive: true })
 })
-useHead(() => ({ title: lang.value === 'fr' ? 'Julien Akim Ekame, Développeur FullStack & Product Owner' : 'Julien Akim Ekame, FullStack Developer & Product Owner' }))
+useHead(() => ({ title: lang.value === 'fr' ? 'AKIM EKAME EMILE JULIEN, Développeur FullStack & Product Owner' : 'AKIM EKAME EMILE JULIEN, FullStack Developer & Product Owner' }))
 const send = async (e: Event) => {
   const f = e.target as HTMLFormElement, d = new FormData(f)
   const v = (k: string) => String(d.get(k) || '').trim()
@@ -24,7 +28,7 @@ const send = async (e: Event) => {
   if (cfg.formEndpoint) {
     try { const r = await fetch(cfg.formEndpoint, { method: 'POST', body: d, headers: { Accept: 'application/json' } }); status.value = r.ok ? t.value.sent : t.value.err; if (r.ok) f.reset() } catch { status.value = t.value.err }
   } else {
-    location.href = `mailto:jakim2621@gmail.com?subject=${encodeURIComponent(v('subject'))}&body=${encodeURIComponent(v('message') + `\n\n${v('name')} <${v('email')}>`)}`
+    location.href = `mailto:hosjosplatform@gmail.com?subject=${encodeURIComponent(v('subject'))}&body=${encodeURIComponent(v('message') + `\n\n${v('name')} <${v('email')}>`)}`
     status.value = t.value.ok
   }
 }
@@ -35,8 +39,8 @@ const send = async (e: Event) => {
     <header><div class="w"><nav aria-label="Navigation">
       <b>JAE<i>.</i></b>
       <a class="h" href="#projets">{{ t.projets }}</a><a class="h" href="#competences">{{ t.comp }}</a><a class="h" href="#apropos">{{ t.about }}</a>
-      <a class="h" href="#demo">{{ t.demo }}</a><a class="h" href="#blog">Blog</a><a class="h" href="#cv">CV</a><a href="#contact">{{ t.contact }}</a>
-      <button class="sm" aria-label="Français / English" @click="toggle">{{ lang === 'fr' ? 'EN' : 'FR' }}</button>
+      <a class="h" href="#experience">{{ t.experience }}</a><a class="h" href="#cv">CV</a><a href="#contact">{{ t.contact }}</a>
+      <button class="sm" aria-label="Français / English" @click="toggle">{{ lang === 'fr' ? 'EN' : 'FR' }}</button><button class="sm theme-toggle" :aria-label="t.theme" @click="toggleTheme">{{ theme === 'dark' ? '☼' : '◐' }}</button>
     </nav></div></header>
 
     <main>
@@ -91,16 +95,12 @@ const send = async (e: Event) => {
 
       <section id="apropos" class="alt"><div class="w two">
         <div><h2 v-reveal>{{ t.about }}</h2><p v-reveal class="sub" style="margin-bottom:14px">{{ t.a1 }}</p><p v-reveal class="sub">{{ t.a2 }}</p></div>
-        <div class="ph" role="img" :aria-label="t.hi">
-          <div class="ph-art"><span class="ph-ring r1" /><span class="ph-ring r2" /><span class="ph-ring r3" /><b>JAE</b><i /></div>
-          <div class="ph-meta"><small>FULL-STACK / PRODUCT</small><strong>Julien Akim Ekame</strong></div>
-          <span class="ph-index">DESIGNING WHAT'S NEXT <i>✳</i></span>
-        </div>
+        <div class="portrait-slot"><div class="portrait-mark">JAE</div><span>{{ t.photo }}</span><small>{{ t.photoNote }}</small></div>
       </div></section>
 
-      <section id="blog"><div class="w">
-        <h2 v-reveal>Blog</h2><p v-reveal class="sub">{{ t.bSub }}</p>
-        <details v-for="(b, i) in t.b" :key="b[0]" v-reveal class="pst" :style="{ '--d': i }"><summary>{{ b[0] }}</summary><p>{{ b[1] }}</p></details>
+      <section id="experience"><div class="w two">
+        <div><h2 v-reveal>{{ t.experience }}</h2><article v-for="(item, i) in t.work" :key="item[0]" v-reveal class="timeline-item" :style="{ '--d': i }"><div class="timeline-top"><b>{{ item[0] }}</b><small>{{ item[2] }}</small></div><strong>{{ item[1] }}</strong><p>{{ item[3] }}</p></article></div>
+        <div><h2 v-reveal>{{ t.education }}</h2><article v-for="item in t.studies" :key="item[0]" v-reveal class="timeline-item"><div class="timeline-top"><b>{{ item[0] }}</b><small>{{ item[2] }}</small></div><p>{{ item[1] }}</p></article><h3 class="mh">{{ t.languages }}</h3><ul class="language-list"><li v-for="item in t.langs" :key="item">{{ item }}</li></ul></div>
       </div></section>
 
       <section id="cv"><div class="w">
@@ -110,9 +110,9 @@ const send = async (e: Event) => {
 
       <section id="contact" class="alt"><div class="w two">
         <div><h2 v-reveal>Contact</h2><p v-reveal class="sub">{{ t.ctSub }}</p>
-          <p><a href="mailto:jakim2621@gmail.com">jakim2621@gmail.com</a></p>
-          <p><a href="mailto:hosjosplatform@gmail.com">hosjosplatform@gmail.com</a></p><br>
-          <a class="btn" :href="`https://wa.me/${cfg.whatsapp}`" target="_blank" rel="noopener">WhatsApp</a></div>
+          <p><a href="mailto:hosjosplatform@gmail.com">hosjosplatform@gmail.com</a></p>
+          <p><a href="tel:+237686852808">+237 686 852 808</a></p><br>
+          <div class="social-links"><a href="https://www.linkedin.com/in/emilejulienakimekame2621/" target="_blank" rel="noopener">LinkedIn ↗</a><a href="https://github.com/smartgttech" target="_blank" rel="noopener">GitHub ↗</a><a href="https://web.facebook.com/profile.php?id=61597658520652" target="_blank" rel="noopener">Facebook ↗</a></div><a class="btn" href="https://wa.me/237686852808" target="_blank" rel="noopener">WhatsApp</a></div>
         <form novalidate @submit.prevent="send">
           <label>{{ t.name }}<input name="name" required autocomplete="name"></label>
           <label>Email<input name="email" type="email" required autocomplete="email"></label>
@@ -123,6 +123,6 @@ const send = async (e: Event) => {
         </form>
       </div></section>
     </main>
-    <footer><div class="w">© 2026 Julien Akim Ekame</div></footer>
+    <footer><div class="w">© 2026 AKIM EKAME EMILE JULIEN</div></footer>
   </div>
 </template>

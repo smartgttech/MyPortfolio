@@ -1,25 +1,44 @@
-# Portfolio Julien Akim Ekame (Nuxt 4)
+# Portfolio — AKIM EKAME EMILE JULIEN
+
+Portfolio bilingue FR/EN réalisé avec Nuxt 4 et Vue 3.
 
 ## Lancer en local
-```
+
+Prérequis : Node.js >= 22.22.3.
+
+```bash
 npm install
-cp .env.example .env     # puis renseigner NUXT_ADMIN_PASSWORD et NUXT_ADMIN_SECRET
+cp .env.example .env
+# Renseigner NUXT_ADMIN_PASSWORD et NUXT_ADMIN_SECRET
 npm run dev
 ```
+
 Site : http://localhost:3000 · Administration : http://localhost:3000/admin
-En local, les données sont enregistrées dans `.data/` (fichiers).
 
-## Déployer sur Vercel
-1. Poussez le dossier sur GitHub et importez-le dans Vercel (Nuxt est détecté seul).
-2. Vercel > Storage : ajoutez une base **Upstash Redis**. Elle fournit `KV_REST_API_URL` et `KV_REST_API_TOKEN`. Sans elle, les projets ajoutés depuis /admin ne sont pas conservés.
-3. Variables d'environnement : `NUXT_ADMIN_PASSWORD`, `NUXT_ADMIN_SECRET` (longue chaîne aléatoire), et si besoin `NUXT_PUBLIC_WHATSAPP` (ex. 2376XXXXXXXX, sans +) et `NUXT_PUBLIC_FORM_ENDPOINT` (URL Formspree ou équivalent ; vide = ouverture du client mail).
-4. Déposez votre CV dans `public/cv.pdf`.
+En local, les données sont enregistrées dans `.data/`.
 
-## Ajouter un projet
-Allez sur `/admin`, connectez-vous, « Ajouter un projet », remplissez les champs, ajoutez des images (URL ou fichier, redimensionné en WebP 960 px), puis « Enregistrer ». Le site se met à jour en moins d'une minute (cache de 60 s).
+## Déploiement Vercel
 
-## Contenu et performance
-- Projets de départ : `server/utils/seed.ts` (utilisés tant que rien n'est enregistré). Textes fixes : `app/composables/useLang.ts`.
-- Les images `public/img/*.svg` sont des illustrations générées : remplacez-les par de vraies captures depuis /admin.
-- La 3D (three.js) est un chunk séparé, chargé seulement hors 3G, hors économie de données, hors « réduire les animations ».
-- Le formulaire de login /admin n'a pas de limitation de tentatives : choisissez un mot de passe long.
+1. Importer le dépôt GitHub dans Vercel.
+2. Ajouter Upstash Redis et configurer `KV_REST_API_URL` et `KV_REST_API_TOKEN` pour conserver les projets édités.
+3. Définir `NUXT_ADMIN_PASSWORD` et `NUXT_ADMIN_SECRET`.
+4. Configurer `NUXT_PUBLIC_FORM_ENDPOINT` si un service de formulaire externe est utilisé. Sinon, le formulaire ouvre le client mail.
+
+## Projets et études de cas
+
+- Les projets initiaux sont définis dans `server/utils/seed.ts`.
+- Les études de cas sont générées par `app/pages/projects/[slug].vue`.
+- Les statuts distinguent les projets en ligne, en développement et les expérimentations.
+- Les modifications éditoriales sont accessibles depuis `/admin`.
+
+## Personnalisation
+
+- Les textes bilingues sont dans `app/composables/useLang.ts`.
+- Le thème clair/sombre est mémorisé localement.
+- La photographie personnelle peut remplacer le bloc `.portrait-slot` dans `app/pages/index.vue`.
+- La police de titres est pilotée par `--monarq-heading-font` dans `app/assets/css/main.css`. Renseigner la famille exacte et ajouter son fichier local si nécessaire pour reprendre la typographie MONARQ à l’identique.
+- Le CV PDF est dans `public/cv.pdf`.
+
+## Notes de qualité
+
+Les dépendances de build doivent être installées avec Node.js >= 22.22.3. Le build de production n’a pas pu être exécuté dans l’environnement de préparation : l’installation npm a expiré et le cache local ne contient pas toutes les dépendances. Les scripts TypeScript ont toutefois été passés au transpileur TypeScript sans erreur de syntaxe.

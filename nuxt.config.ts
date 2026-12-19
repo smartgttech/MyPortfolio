@@ -5,20 +5,22 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   css: ['~/assets/css/main.css'],
   devtools: { enabled: false },
-  runtimeConfig: { adminPassword: '', adminSecret: '', public: { formEndpoint: '', whatsapp: '237XXXXXXXXX' } }, // NUXT_ADMIN_PASSWORD, NUXT_ADMIN_SECRET, NUXT_PUBLIC_FORM_ENDPOINT, NUXT_PUBLIC_WHATSAPP
+  runtimeConfig: { adminPassword: '', adminSecret: '', public: { formEndpoint: '', whatsapp: '237686852808' } },
   app: {
     head: {
-      title: 'Julien Akim Ekame, Développeur FullStack & Product Owner',
+      title: 'AKIM EKAME EMILE JULIEN — Développeur FullStack & Product Owner',
       htmlAttrs: { lang: 'fr' },
       meta: [
-        { name: 'description', content: "Portfolio de Julien Akim Ekame : plateformes SaaS Django et Nuxt pour l'Afrique." },
-        { name: 'theme-color', content: '#0c0818' }
+        { name: 'description', content: 'Portfolio de AKIM EKAME EMILE JULIEN, développeur FullStack et Product Owner basé à Douala, Cameroun. Projets web, SaaS, logiciels métier et expérimentations.' },
+        { name: 'theme-color', content: '#0d0b12' },
+        { property: 'og:type', content: 'website' },
+        { property: 'og:title', content: 'AKIM EKAME EMILE JULIEN — Développeur FullStack & Product Owner' },
+        { property: 'og:description', content: 'Conception et développement de produits numériques, plateformes métier et expérimentations.' }
       ],
       link: [{ rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }]
     }
   },
-  // Page d'accueil servie depuis le cache 60 s : rapide en 3G, les modifs admin apparaissent en moins d'une minute
-  routeRules: { '/': { swr: 60 }, '/admin': { ssr: false }, '/img/**': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } } },
+  routeRules: { '/': { swr: 60 }, '/admin': { ssr: false }, '/img/**': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } }, '/video/**': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } } },
   nitro: {
     compressPublicAssets: true,
     storage: kvUrl ? { data: { driver: 'upstash', url: kvUrl, token: kvToken } } : {},
