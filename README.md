@@ -11,7 +11,7 @@ Nuxt 4 portfolio with dedicated pages for projects, expertise, professional back
 
 ## Personal assets to replace
 
-- Replace the portrait placeholders in `app/pages/index.vue` and `app/pages/a-propos.vue` with your own optimized photograph. Keep the portrait frame dimensions to preserve the composition.
+- Add your optimized portrait at `public/img/portrait.jpg`. The homepage hero automatically displays it inside the animated cinematic frame; if the file is absent, the designed placeholder remains visible. Replace the portrait placeholder on `app/pages/a-propos.vue` separately when ready.
 - The current display typeface is Manrope and the body typeface is DM Sans. To use the exact MONARQ heading typeface, place its licensed WOFF2 file in `public/fonts/` and update `--display` in `app/assets/css/main.css` with an `@font-face` declaration.
 - `public/cv.pdf` is a styled, English-language, one-page international CV. It contains only the supplied experience and project status information.
 
@@ -22,3 +22,8 @@ MONARQ is deployed and evolving; Ovialys is in development and locally tested, n
 ## Contact
 
 The contact form opens the user's mail client unless `NUXT_PUBLIC_FORM_ENDPOINT` is configured through the public runtime config. Public email and phone are displayed as explicitly approved.
+
+
+## Administration
+
+The `/admin` route now includes a private editorial workspace for project identity, publication status, bilingual descriptions, case-study sections, technologies, features and image galleries. Configure `NUXT_ADMIN_PASSWORD` and `NUXT_ADMIN_SECRET` in the deployment environment. Existing project storage is retained; Booking Land is normalized to `https://bookingland.vercel.app` when read or saved.

@@ -28,7 +28,7 @@ export const SEED = [
     fr: 'Plateforme de réservation multi-propriétaires : espaces de travail, membres, rôles, services, ressources et disponibilités.',
     en: 'Multi-owner booking platform with workspaces, members, roles, services, resources and availability.',
     features: { fr: ['Organisation des propriétaires en espaces de travail', 'Gestion des membres et des rôles', 'Services, ressources et disponibilités', 'Proposition de créneaux par les demandeurs'], en: ['Owners organized into workspaces', 'Member and role management', 'Services, resources and availability', 'Time-slot proposals from requesters'] },
-    stack: ['Nuxt 4', 'Vue 3', 'TypeScript'], url: 'https://booking-land.vercel.app', github: '', video: '/video/booking-land.mp4', compact: false, status: 'wip',
+    stack: ['Nuxt 4', 'Vue 3', 'TypeScript'], url: 'https://bookingland.vercel.app', github: '', video: '/video/booking-land.mp4', compact: false, status: 'wip',
     images: ['/img/booking-land-1.svg', '/img/booking-land-2.svg', '/img/booking-land-3.svg'], role: 'Conception produit & développement frontend',
     context: { fr: 'Une plateforme où plusieurs propriétaires peuvent organiser leurs services et recevoir des demandes de réservation.', en: 'A platform where multiple owners can organize their services and receive booking requests.' },
     challenge: { fr: 'Modéliser une réservation qui dépend d’un propriétaire, de services, de ressources et de créneaux disponibles.', en: 'Model a booking flow involving an owner, services, resources and available time slots.' },

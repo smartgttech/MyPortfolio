@@ -4,12 +4,25 @@ const lines = (a: unknown) => (Array.isArray(a) ? a : []).map((x) => s(x, 160)).
 const bilingual = (v: any) => ({ fr: s(v?.fr, 1400), en: s(v?.en, 1400) })
 
 export async function getProjects() {
-  return (await useStorage('data').getItem<any[]>('projects')) ?? SEED
+  const stored = await useStorage('data').getItem<any[]>('projects')
+  const list = Array.isArray(stored) ? stored : SEED
+  // Keep the canonical public URL even when an older saved dataset still contains the previous address.
+  return list.map((project) => {
+    const canonical = SEED.find((item) => item.id === project?.id || item.name.toLowerCase() === String(project?.name || '').trim().toLowerCase())
+    const generatedId = String(project?.name || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+    const normalized = { ...(canonical || {}), ...project, id: project?.id || canonical?.id || generatedId }
+    for (const key of ['context', 'challenge', 'approach', 'statusNote'] as const) {
+      normalized[key] = { ...(canonical?.[key] || {}), ...(project?.[key] || {}) }
+    }
+    const isBookingLand = normalized.id === 'booking-land' || normalized.name?.trim().toLowerCase() === 'booking land'
+    return isBookingLand ? { ...normalized, url: 'https://bookingland.vercel.app' } : normalized
+  })
 }
 export function sanitize(list: unknown) {
   if (!Array.isArray(list) || list.length > 30) throw createError({ statusCode: 400, statusMessage: 'Liste invalide' })
   return list.map((p: any, i) => {
-    const url = s(p?.url, 300).trim()
+    const isBookingLand = p?.id === 'booking-land' || s(p?.name, 80).trim().toLowerCase() === 'booking land'
+    const url = isBookingLand ? 'https://bookingland.vercel.app' : s(p?.url, 300).trim()
     if (url && !/^https:\/\//.test(url)) throw createError({ statusCode: 400, statusMessage: `Lien invalide : ${s(p?.name, 40)}` })
     const github = s(p?.github, 300).trim()
     if (github && !/^https:\/\//.test(github)) throw createError({ statusCode: 400, statusMessage: `Lien GitHub invalide : ${s(p?.name, 40)}` })

@@ -1,66 +1,68 @@
 <script setup lang="ts">
-useHead({ title: 'Admin', meta: [{ name: 'robots', content: 'noindex' }] })
-type E = { github: string; video: string; compact: boolean; id: string; name: string; url: string; status: string; fr: string; en: string; stack: string; ffr: string; fen: string; images: string[]; add: string; category?: string; role?: string; context?: any; challenge?: any; approach?: any; statusNote?: any }
-const authed = ref(false), pw = ref(''), list = ref<E[]>([]), msg = ref(''), busy = ref(false)
-const toE = (p: any): E => ({ id: p.id, name: p.name, category: p.category || '', role: p.role || '', context: p.context, challenge: p.challenge, approach: p.approach, statusNote: p.statusNote, url: p.url, status: p.status, fr: p.fr, en: p.en, stack: (p.stack || []).join(', '), ffr: (p.features?.fr || []).join('\n'), fen: (p.features?.en || []).join('\n'), images: [...(p.images || [])], add: '', github: p.github || '', video: p.video || '', compact: !!p.compact })
-const fromE = (e: E) => ({ ...e, id: e.id, name: e.name, url: e.url.trim(), status: e.status, fr: e.fr, en: e.en, stack: e.stack.split(',').map((s) => s.trim()).filter(Boolean), features: { fr: e.ffr.split('\n').map((s) => s.trim()).filter(Boolean), en: e.fen.split('\n').map((s) => s.trim()).filter(Boolean) }, images: e.images, github: e.github.trim(), video: e.video.trim(), compact: e.compact })
-const load = async () => { list.value = (await $fetch<any[]>('/api/projects')).map(toE); authed.value = true }
-onMounted(async () => { try { await $fetch('/api/admin/me'); await load() } catch {} })
-const login = async () => { msg.value = ''; try { await $fetch('/api/admin/login', { method: 'POST', body: { password: pw.value } }); pw.value = ''; await load() } catch { msg.value = 'Mot de passe incorrect.' } }
-const save = async () => {
-  busy.value = true; msg.value = ''
-  try { list.value = (await $fetch<any[]>('/api/admin/projects', { method: 'PUT', body: list.value.map(fromE) })).map(toE); msg.value = 'Enregistré. Le site se met à jour en moins d\'une minute.' }
-  catch (e: any) { msg.value = e?.statusMessage || 'Échec de l\'enregistrement.'; if (e?.statusCode === 401) authed.value = false }
-  busy.value = false
+useHead({ title: 'Administration — Portfolio', meta: [{ name: 'robots', content: 'noindex' }] })
+type Bi = { fr: string; en: string }
+type Entry = {
+  id: string; name: string; category: string; role: string; url: string; github: string; video: string; status: string
+  fr: string; en: string; stack: string; ffr: string; fen: string; images: string[]; add: string; compact: boolean
+  context: Bi; challenge: Bi; approach: Bi; statusNote: Bi
 }
-const add = () => list.value.unshift(toE({ id: 'p' + Date.now().toString(36), name: 'Nouveau projet', url: '', status: 'development', fr: '', en: '', stack: [], features: {}, images: [], github: '', video: '', compact: false }))
-const reset = async () => { if (confirm('Remplacer la liste affichée par les projets par défaut ? (rien n\'est enregistré avant de cliquer sur Enregistrer)')) list.value = (await $fetch<any[]>('/api/projects?seed=1')).map(toE) }
-const del = (i: number) => { if (confirm('Supprimer ce projet ?')) list.value.splice(i, 1) }
-const mv = (i: number, d: number) => { const j = i + d; if (j < 0 || j >= list.value.length) return; const [x] = list.value.splice(i, 1); list.value.splice(j, 0, x!) }
-const addUrl = (e: E) => { if (/^https:\/\//.test(e.add.trim())) { e.images.push(e.add.trim()); e.add = '' } }
-// Redimensionne côté navigateur (960 px, WebP) pour garder des images légères
-const upload = async (e: E, ev: Event) => {
-  const f = (ev.target as HTMLInputElement).files?.[0]; if (!f) return
-  try {
-    const bmp = await createImageBitmap(f), k = Math.min(1, 960 / bmp.width), c = document.createElement('canvas')
-    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height)
-    const data = c.toDataURL('image/webp', .8)
-    const r = await $fetch<{ url: string }>('/api/admin/upload', { method: 'POST', body: { data } }); e.images.push(r.url)
-  } catch (x: any) { msg.value = x?.statusMessage || 'Échec du téléversement.' }
-  ;(ev.target as HTMLInputElement).value = ''
+const blankBi = (): Bi => ({ fr: '', en: '' })
+const authed = ref(false), password = ref(''), projects = ref<Entry[]>([]), message = ref(''), busy = ref(false)
+const activeIndex = ref(0)
+const toEntry = (p: any): Entry => ({
+  id: p.id || '', name: p.name || '', category: p.category || '', role: p.role || '', url: p.url || '', github: p.github || '', video: p.video || '', status: p.status || 'development',
+  fr: p.fr || '', en: p.en || '', stack: (p.stack || []).join(', '), ffr: (p.features?.fr || []).join('\n'), fen: (p.features?.en || []).join('\n'),
+  images: [...(p.images || [])], add: '', compact: !!p.compact,
+  context: { ...blankBi(), ...(p.context || {}) }, challenge: { ...blankBi(), ...(p.challenge || {}) }, approach: { ...blankBi(), ...(p.approach || {}) }, statusNote: { ...blankBi(), ...(p.statusNote || {}) }
+})
+const fromEntry = (e: Entry) => ({
+  id: e.id.trim(), name: e.name.trim(), category: e.category.trim(), role: e.role.trim(), url: e.url.trim(), github: e.github.trim(), video: e.video.trim(), status: e.status,
+  fr: e.fr, en: e.en, stack: e.stack.split(',').map(v => v.trim()).filter(Boolean),
+  features: { fr: e.ffr.split('\n').map(v => v.trim()).filter(Boolean), en: e.fen.split('\n').map(v => v.trim()).filter(Boolean) },
+  images: e.images, compact: e.compact, context: e.context, challenge: e.challenge, approach: e.approach, statusNote: e.statusNote
+})
+const load = async () => { projects.value = (await $fetch<any[]>('/api/projects')).map(toEntry); authed.value = true; activeIndex.value = 0 }
+onMounted(async () => { try { await $fetch('/api/admin/me'); await load() } catch {} })
+const login = async () => { message.value = ''; try { await $fetch('/api/admin/login', { method: 'POST', body: { password: password.value } }); password.value = ''; await load() } catch { message.value = 'Mot de passe incorrect.' } }
+const save = async () => {
+  busy.value = true; message.value = ''
+  try { projects.value = (await $fetch<any[]>('/api/admin/projects', { method: 'PUT', body: projects.value.map(fromEntry) })).map(toEntry); message.value = 'Modifications enregistrées. Le contenu public sera actualisé après invalidation du cache.' }
+  catch (error: any) { message.value = error?.statusMessage || 'Échec de l’enregistrement.'; if (error?.statusCode === 401) authed.value = false }
+  finally { busy.value = false }
+}
+const add = () => { const item = toEntry({ id: `project-${Date.now().toString(36)}`, name: 'Nouveau projet', status: 'development' }); projects.value.unshift(item); activeIndex.value = 0 }
+const reset = async () => { if (confirm('Recharger la liste initiale ? Les modifications non enregistrées seront perdues.')) { projects.value = (await $fetch<any[]>('/api/projects?seed=1')).map(toEntry); activeIndex.value = 0 } }
+const remove = (index: number) => { if (confirm(`Supprimer « ${projects.value[index]?.name} » ?`)) { projects.value.splice(index, 1); if (activeIndex.value === index) activeIndex.value = Math.min(index, Math.max(0, projects.value.length - 1)); else if (activeIndex.value > index) activeIndex.value-- } }
+const move = (index: number, delta: number) => { const next = index + delta; if (next < 0 || next >= projects.value.length) return; const [entry] = projects.value.splice(index, 1); if (entry) projects.value.splice(next, 0, entry); if (activeIndex.value === index) activeIndex.value = next; else if (activeIndex.value === next) activeIndex.value = index }
+const addImageUrl = (entry: Entry) => { const url = entry.add.trim(); if (/^https:\/\//.test(url) || url.startsWith('/')) { entry.images.push(url); entry.add = '' } }
+const upload = async (entry: Entry, event: Event) => {
+  const input = event.target as HTMLInputElement, file = input.files?.[0]; if (!file) return
+  try { const bitmap = await createImageBitmap(file), scale = Math.min(1, 1440 / bitmap.width), canvas = document.createElement('canvas'); canvas.width = Math.round(bitmap.width * scale); canvas.height = Math.round(bitmap.height * scale); canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height); const data = canvas.toDataURL('image/webp', .84); const result = await $fetch<{ url: string }>('/api/admin/upload', { method: 'POST', body: { data } }); entry.images.push(result.url); message.value = 'Visuel ajouté.' }
+  catch (error: any) { message.value = error?.statusMessage || 'Échec du téléversement.' }
+  finally { input.value = '' }
 }
 </script>
 <template>
-  <div class="w ad">
-    <h2>Administration des projets</h2>
-    <form v-if="!authed" style="max-width:340px;margin-top:20px" @submit.prevent="login">
-      <label>Mot de passe<input v-model="pw" type="password" autocomplete="current-password" required></label>
-      <button class="btn p" type="submit">Se connecter</button><p class="msg" role="status">{{ msg }}</p>
-    </form>
+  <main class="admin-shell">
+    <header class="admin-topbar"><NuxtLink to="/" class="admin-brand">AEJ<span>®</span><small>PORTFOLIO CONTROL</small></NuxtLink><div class="admin-top-actions"><span class="admin-live"><i/> CONTENT SYSTEM</span><NuxtLink to="/" class="admin-view-site">Voir le site ↗</NuxtLink></div></header>
+    <section v-if="!authed" class="admin-login-wrap"><div class="admin-login-art"><span>PRIVATE WORKSPACE</span><strong>Le contrôle<br>de votre présence<br><em>numérique.</em></strong><small>AKIM EKAME EMILE JULIEN · ADMINISTRATION</small></div><form class="admin-login" @submit.prevent="login"><div class="admin-kicker">AUTHENTIFICATION / 01</div><h1>Accès administrateur</h1><p>Connectez-vous pour gérer les projets, leurs contenus et leurs visuels.</p><label>Mot de passe<input v-model="password" type="password" autocomplete="current-password" required placeholder="Votre mot de passe"></label><button class="admin-primary" type="submit">Ouvrir la session <span>↗</span></button><p class="admin-message" role="status">{{ message }}</p></form></section>
     <template v-else>
-      <p class="sub">Les modifications sont visibles sur le site après enregistrement (cache de 60 s).</p>
-      <div class="row" style="margin-bottom:18px"><button class="btn" @click="add">Ajouter un projet</button><button class="btn" @click="reset">Recharger les projets par défaut</button><NuxtLink class="btn" to="/">Voir le site</NuxtLink></div>
-      <div v-for="(p, i) in list" :key="p.id" class="ap fm">
-        <div class="row"><b style="margin-right:auto">{{ p.name || 'Sans nom' }}</b>
-          <button class="sm" :disabled="i === 0" @click="mv(i, -1)">Monter</button><button class="sm" :disabled="i === list.length - 1" @click="mv(i, 1)">Descendre</button><button class="sm d" @click="del(i)">Supprimer</button></div>
-        <label>Nom<input v-model="p.name"></label>
-        <label>Catégorie<input v-model="p.category" placeholder="SaaS, ERP, expérimentation…"></label>
-        <label>Lien du site déployé (https, laisser vide si pas encore en ligne)<input v-model="p.url" placeholder="https://"></label>
-        <label>Lien GitHub (https, facultatif)<input v-model="p.github" placeholder="https://github.com/…"></label>
-        <label>Vidéo de démo (chemin /video/….mp4 ou URL https)<input v-model="p.video"></label>
-        <label style="display:flex;gap:8px;align-items:center"><input v-model="p.compact" type="checkbox" style="width:auto">Petite carte (affichée sous les projets mis en avant)</label>
-        <label>Statut du projet<select v-model="p.status"><option value="live">En ligne</option><option value="wip">En ligne, développement en cours</option><option value="development">En développement</option><option value="experiment">Expérimentation</option></select></label>
-        <label>Description (français)<textarea v-model="p.fr" /></label>
-        <label>Description (anglais)<textarea v-model="p.en" /></label>
-        <label>Technologies (séparées par des virgules)<input v-model="p.stack"></label>
-        <label>Fonctionnalités en français (une par ligne)<textarea v-model="p.ffr" /></label>
-        <label>Fonctionnalités en anglais (une par ligne)<textarea v-model="p.fen" /></label>
-        <div><span style="font-size:14px;color:var(--mut)">Images du carrousel (la première sert d'aperçu)</span>
-          <div class="imgs" style="margin:8px 0"><div v-for="(src, k) in p.images" :key="src + k"><img :src="src" alt=""><button type="button" aria-label="Retirer l'image" @click="p.images.splice(k, 1)">×</button></div></div>
-          <div class="row"><input v-model="p.add" style="width:260px" placeholder="https://… (URL d'image)" @keyup.enter="addUrl(p)"><button class="sm" type="button" @click="addUrl(p)">Ajouter l'URL</button>
-            <label style="display:inline-block"><input type="file" accept="image/*" style="width:230px" @change="upload(p, $event)"></label></div></div>
+      <section class="admin-heading"><div><div class="admin-kicker">ESPACE PRIVÉ / GESTION DU CONTENU</div><h1>Content <em>studio.</em></h1><p>Structurez les études de cas qui alimentent votre portfolio public.</p></div><div class="admin-heading-meta"><strong>{{ String(projects.length).padStart(2, '0') }}</strong><span>PROJETS<br>RÉFÉRENCÉS</span></div></section>
+      <div class="admin-workspace">
+        <aside class="admin-sidebar"><div class="admin-sidebar-head"><span>COLLECTION</span><button @click="add">＋ Nouveau</button></div><button v-for="(entry, index) in projects" :key="entry.id" class="admin-project-nav" :class="{ selected: activeIndex === index }" @click="activeIndex = index"><small>{{ String(index + 1).padStart(2, '0') }} / {{ entry.status.toUpperCase() }}</small><strong>{{ entry.name || 'Projet sans nom' }}</strong><span>{{ entry.category || 'Catégorie à définir' }}</span></button><p class="admin-sidebar-note">Les changements ne sont publiés qu’après enregistrement.</p></aside>
+        <section class="admin-editor">
+          <template v-if="projects[activeIndex]" v-for="entry in [projects[activeIndex]]" :key="entry.id">
+            <div class="admin-editor-head"><div><div class="admin-kicker">ÉDITION / {{ entry.id }}</div><h2>{{ entry.name || 'Nouveau projet' }}</h2></div><div class="admin-order"><button :disabled="projects.indexOf(entry) === 0" @click="move(projects.indexOf(entry), -1)">↑</button><button :disabled="projects.indexOf(entry) === projects.length - 1" @click="move(projects.indexOf(entry), 1)">↓</button><button class="admin-delete" @click="remove(projects.indexOf(entry))">Supprimer</button></div></div>
+            <div class="admin-section"><div class="admin-section-title"><span>01</span><div><h3>Identité & publication</h3><p>Informations de référence et visibilité du projet.</p></div></div><div class="admin-fields two"><label>Nom du projet<input v-model="entry.name"></label><label>Identifiant URL<input v-model="entry.id"></label><label>Catégorie<input v-model="entry.category" placeholder="SaaS, ERP, expérimentation…"></label><label>Rôle / contribution<input v-model="entry.role"></label><label>URL publique<input v-model="entry.url" placeholder="https://…"></label><label>Dépôt GitHub<input v-model="entry.github" placeholder="https://github.com/…"></label><label>Vidéo de démonstration<input v-model="entry.video" placeholder="/video/demo.mp4 ou https://…"></label><label>État du projet<select v-model="entry.status"><option value="live">En ligne</option><option value="wip">En ligne · développement en cours</option><option value="development">En développement</option><option value="experiment">Expérimentation</option></select></label></div><label class="admin-check"><input v-model="entry.compact" type="checkbox"> Afficher comme projet secondaire</label></div>
+            <div class="admin-section"><div class="admin-section-title"><span>02</span><div><h3>Présentation</h3><p>Texte de synthèse affiché sur les cartes et la page projet.</p></div></div><div class="admin-fields two"><label>Description · Français<textarea v-model="entry.fr" rows="4"/></label><label>Description · English<textarea v-model="entry.en" rows="4"/></label><label>Technologies<input v-model="entry.stack" placeholder="Nuxt, Vue, TypeScript…"></label><label>Fonctionnalités · Français<textarea v-model="entry.ffr" rows="5" placeholder="Une fonctionnalité par ligne"/></label><label>Features · English<textarea v-model="entry.fen" rows="5" placeholder="One feature per line"/></label></div></div>
+            <div class="admin-section"><div class="admin-section-title"><span>03</span><div><h3>Étude de cas</h3><p>Le contexte, l’enjeu, l’approche et le statut éditorial détaillés.</p></div></div><div class="admin-fields two"><label>Contexte · Français<textarea v-model="entry.context.fr" rows="4"/></label><label>Context · English<textarea v-model="entry.context.en" rows="4"/></label><label>Enjeu · Français<textarea v-model="entry.challenge.fr" rows="4"/></label><label>Challenge · English<textarea v-model="entry.challenge.en" rows="4"/></label><label>Approche · Français<textarea v-model="entry.approach.fr" rows="4"/></label><label>Approach · English<textarea v-model="entry.approach.en" rows="4"/></label><label>État du projet · Français<textarea v-model="entry.statusNote.fr" rows="3"/></label><label>Project status · English<textarea v-model="entry.statusNote.en" rows="3"/></label></div></div>
+            <div class="admin-section"><div class="admin-section-title"><span>04</span><div><h3>Galerie visuelle</h3><p>La première image est utilisée comme visuel principal.</p></div></div><div class="admin-gallery"><div v-for="(src, imageIndex) in entry.images" :key="src + imageIndex" class="admin-image"><img :src="src" :alt="`Visuel ${imageIndex + 1}`"><span>{{ String(imageIndex + 1).padStart(2, '0') }}</span><button type="button" @click="entry.images.splice(imageIndex, 1)">×</button></div><div v-if="!entry.images.length" class="admin-empty-image">Aucun visuel associé à ce projet.</div></div><div class="admin-image-add"><input v-model="entry.add" placeholder="URL d’image ou chemin /img/…" @keyup.enter="addImageUrl(entry)"><button class="admin-secondary" type="button" @click="addImageUrl(entry)">Ajouter une URL</button><label class="admin-upload">Importer un fichier<input type="file" accept="image/*" @change="upload(entry, $event)"></label></div></div>
+          </template>
+          <div v-else class="admin-empty-state"><span>—</span><h2>Aucun projet sélectionné</h2><p>Ajoutez un projet ou sélectionnez un élément dans la collection.</p></div>
+          <div class="admin-savebar"><span class="admin-message" role="status">{{ message }}</span><button class="admin-primary" :disabled="busy" @click="save">{{ busy ? 'Enregistrement…' : 'Enregistrer les modifications' }} <span>↗</span></button></div>
+        </section>
       </div>
-      <div class="bar row"><button class="btn p" :disabled="busy" @click="save">{{ busy ? 'Enregistrement…' : 'Enregistrer' }}</button><span class="msg" role="status">{{ msg }}</span></div>
     </template>
-  </div>
+    <footer class="admin-footer"><span>AEJ® — PRIVATE CONTENT SYSTEM</span><span>DESIGNED TO BUILD · 2026</span></footer>
+  </main>
 </template>
