@@ -1,4 +1,5 @@
 <script setup lang="ts">
+useSeoMeta({ robots: 'noindex, nofollow' })
 useHead({ title: 'Administration — Portfolio', meta: [{ name: 'robots', content: 'noindex' }] })
 type Bi = { fr: string; en: string }
 type Entry = {

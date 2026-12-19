@@ -27,3 +27,10 @@ The contact form opens the user's mail client unless `NUXT_PUBLIC_FORM_ENDPOINT`
 ## Administration
 
 The `/admin` route now includes a private editorial workspace for project identity, publication status, bilingual descriptions, case-study sections, technologies, features and image galleries. Configure `NUXT_ADMIN_PASSWORD` and `NUXT_ADMIN_SECRET` in the deployment environment. Existing project storage is retained; Booking Land is normalized to `https://bookingland.vercel.app` when read or saved.
+
+
+## Référencement naturel (SEO)
+
+- Configurez `NUXT_PUBLIC_SITE_URL` avec l’URL canonique publique du portfolio, sans slash final (ex. `https://votre-domaine.com`). Cette variable est utilisée pour les URL canoniques, le sitemap et les données structurées.
+- Le sitemap est servi sur `/sitemap.xml` et inclut les pages publiques ainsi que les fiches projets. `/robots.txt` référence automatiquement ce sitemap et exclut l’administration.
+- Après déploiement, vérifiez le domaine dans Google Search Console, soumettez `/sitemap.xml`, puis inspectez les URL principales pour demander leur indexation.

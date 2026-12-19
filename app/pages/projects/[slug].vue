@@ -15,7 +15,9 @@ const project = computed(() => {
 })
 const localize = (value: any) => typeof value === 'string' ? value : (value?.[lang.value] || value?.fr || value?.en || '')
 if (!project.value) throw createError({ statusCode: 404, statusMessage: 'Projet introuvable' })
-useHead(() => ({ title: `${project.value?.name || 'Projet'} — AKIM EKAME EMILE JULIEN`, meta: [{ name: 'description', content: localize(project.value?.fr) }] }))
+usePageSeo({title:computed(()=>`${project.value?.name || 'Projet'} | Projet de développement logiciel — Akim Ekame Emile Julien`),description:computed(()=>localize(project.value?.fr)||'Étude de cas d’un projet numérique conçu et développé par Akim Ekame Emile Julien.'),path:computed(()=>`/projects/${slug.value}`),type:'article'})
+const projectSchema=computed(()=>({'@context':'https://schema.org','@type':'CreativeWork',name:project.value?.name,description:localize(project.value?.fr),creator:{'@type':'Person',name:'Akim Ekame Emile Julien'},keywords:(project.value?.stack||[]).join(', '),url:project.value?.url||undefined}))
+useHead(()=>({script:[{type:'application/ld+json',innerHTML:JSON.stringify(projectSchema.value)}]}))
 const labels = computed(() => lang.value === 'fr'
   ? { context: 'Contexte', challenge: 'Enjeu', approach: 'Approche', role: 'Contribution', status: 'État du projet', back: 'Tous les projets', stack: 'Technologies', features: 'Fonctionnalités' }
   : { context: 'Context', challenge: 'Challenge', approach: 'Approach', role: 'Contribution', status: 'Project status', back: 'All projects', stack: 'Technologies', features: 'Features' })
